@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0E0F1A">
+    <title>The Arcane Estate</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <style>
+        html, body { height: 100%; margin: 0; background: #0E0F1A; overflow: hidden; }
+        #estate { width: 100%; height: 100%; }
+        #waking {
+            position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #9D9AB6; font: 15px Georgia, serif; letter-spacing: 0.04em;
+        }
+    </style>
+</head>
+<body>
+<div id="estate"></div>
+<div id="waking">The Estate is waking…</div>
+<script>
+    // Compose on the web has no system fonts, so the Estate brings Android's own. They are fetched
+    // before the game starts and handed over as bytes; WebApp.kt copies them into Compose.
+    (function () {
+        const names = ['Regular', 'Medium', 'SemiBold', 'Bold', 'Italic', 'MediumItalic'];
+        const files = [];
+        for (const family of ['NotoSerif', 'Roboto']) for (const n of names) files.push(family + '-' + n + '.ttf');
+        window.estateFonts = {};
+        Promise.all(files.map(function (f) {
+            return fetch('fonts/' + f)
+                .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+                .then(function (b) { if (b) window.estateFonts[f] = new Uint8Array(b); })
+                .catch(function () {});
+        })).then(function () {
+            const s = document.createElement('script');
+            s.src = 'arcaneestate.js';
+            s.onload = function () {
+                const w = document.getElementById('waking');
+                if (w) setTimeout(function () { w.remove(); }, 400);
+            };
+            document.body.appendChild(s);
+        });
+    })();
+</script>
+</body>
+</html>
